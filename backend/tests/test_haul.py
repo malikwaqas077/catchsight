@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from catchsight import core, haul, sea, vision
 
 

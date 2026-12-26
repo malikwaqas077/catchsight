@@ -4,9 +4,9 @@ import json
 
 import cv2
 import numpy as np
-from evaluate import core, vision
 
 from data import TEST, load, read
+from evaluate import core, vision
 
 HAULS = [("spread", "Spread out", "Fish lie apart, as after a sorting table", (0, 20), 3), ("piled", "Piled up", "Fish touch and cover each other", (40,), 7),
          ("mixed", "Mixed", "Some apart, some in piles", (0, 40), 12)]

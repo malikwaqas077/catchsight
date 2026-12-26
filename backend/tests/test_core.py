@@ -4,6 +4,7 @@ import random
 
 import numpy as np
 import pytest
+
 from catchsight import core
 
 KEY = b"catchsight-demo-key-not-a-secret"

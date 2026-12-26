@@ -1,8 +1,9 @@
 import cv2
 import numpy as np
 import pytest
-from catchsight import api, core, haul
 from fastapi.testclient import TestClient
+
+from catchsight import api, core, haul
 
 B = api.BASE + "/api"
 

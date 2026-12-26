@@ -6,9 +6,9 @@ import sys
 
 import cv2
 import numpy as np
-from net import STRIDE
 
 from data import TEST, VAL, load, read, touching
+from net import STRIDE
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "backend"))
 from catchsight import core, haul, sea, vision  # noqa: E402, F401

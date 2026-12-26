@@ -5,10 +5,10 @@ import subprocess
 import sys
 
 import numpy as np
-from evaluate import core, haul, pictures, score, sea, summary, vision
-from make_hauls import HAULS, pick, strip
 
 from data import TEST, load
+from evaluate import core, haul, pictures, score, sea, summary, vision
+from make_hauls import HAULS, pick, strip
 
 HERE = vision.pathlib.Path(__file__).parent
 OUT = vision.MODELS / "results.json"

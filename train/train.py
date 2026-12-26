@@ -8,10 +8,10 @@ import torch
 import torch.distributed as dist
 import torch.multiprocessing as mp
 import torch.nn.functional as F
-from dw import speed_up
-from net import Net
 
 from data import TRAIN, VAL, Belt
+from dw import speed_up
+from net import Net
 
 WEIGHT = [0.6, 1.2, 1.0, 1.0, 1.0, 1.2, 1.5]
 

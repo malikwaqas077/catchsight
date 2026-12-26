@@ -5,11 +5,11 @@ import sys
 import numpy as np
 import onnx
 import torch
-from net import H, Net, W
 from onnxruntime.quantization import CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType, quantize_static
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
 from data import TRAIN, Belt
+from net import H, Net, W
 
 HERE = pathlib.Path(__file__).parent
 

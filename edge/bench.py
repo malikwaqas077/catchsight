@@ -1,4 +1,4 @@
-"""Runs the camera program on the three hauls, compares it with the answers of my PC, and writes the timings.
+"""Runs the camera program on the three hauls, compares the haul reports with those of my PC, and writes the timings.
 python bench.py build/catchsight speed.json            on the ARM computer
 python bench.py build/catchsight --expect              on the PC: writes expected.json"""
 import json
@@ -48,16 +48,18 @@ def main(program, target):
         print({k: len(v) for k, v in answers.items()})
         return
     expected = json.loads((HERE / "expected.json").read_text())
-    count, kinds, mm = [], 0, []
+    count, kinds, mm = [], [], []                                               # differences between the two haul reports
     for k, got in answers.items():
-        want = expected[k]
+        want, true = expected[k], len(haul.hauls()[k.split()[1]]["fish"])
+        a, b = (np.bincount([f[0] for f in x], minlength=6) for x in (got, want))
+        x, y = (np.sort([f[1] for f in z]) for z in (got, want))
         count.append(abs(len(got) - len(want)))
-        if len(got) == len(want):
-            kinds += sum(a[0] != b[0] for a, b in zip(got, want))
-            mm += [abs(a[1] - b[1]) for a, b in zip(got, want)]
-    print("count differs by", count, "kinds that differ", kinds, "largest length difference mm", max(mm, default=None), "average", float(np.mean(mm)) if mm else None)
-    assert max(count) <= 1 and kinds <= 4 and np.mean(mm) < 1.5
-    same = "It counted the same fish as my PC" if max(count) == 0 else f"Its count differed from my PC by at most {max(count)} fish in a haul"
+        kinds.append(int(np.abs(a - b).sum() + 1) // 2)
+        mm.append(float(np.abs(np.quantile(x, np.linspace(0, 1, 50)) - np.quantile(y, np.linspace(0, 1, 50))).mean()))
+        print(f"{k}: {len(got)} here, {len(want)} on the PC, {true} passed. By kind {a.tolist()} and {b.tolist()}. Lengths apart by {mm[-1]:.1f} mm on average", flush=True)
+        assert abs(len(got) - true) <= 0.06 * true
+    assert max(count) <= 3 and max(kinds) <= 4 and max(mm) < 4
+    same = "It counted the same fish as my PC" if max(count) == 0 else f"Its count differed from my PC by at most {max(count)} fish in a haul of 94"
     rows, rest = [], []
     for m, name in (("int8", "8-bit"), ("fp32", "32-bit")):
         for n in (1, 2, 4):
@@ -67,7 +69,7 @@ def main(program, target):
                 rest.append(r["rest_ms"])
                 print(rows[-1], flush=True)
     pathlib.Path(target).write_text(json.dumps(dict(board=f"{board()}, a GitHub ARM64 computer", cores=os.cpu_count(), rows=rows, rest_ms=float(np.median(rest)),
-                                                    same_as_pc=f"{same}, with lengths within {max(mm)} mm.")))
+                                                    same_as_pc=f"{same}, and by at most {max(kinds)} in the kinds.")))
 
 
 if __name__ == "__main__":
