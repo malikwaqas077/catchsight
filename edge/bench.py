@@ -69,7 +69,7 @@ def main(program, target):
                 rest.append(r["rest_ms"])
                 print(rows[-1], flush=True)
     pathlib.Path(target).write_text(json.dumps(dict(board=f"{board()}, a GitHub ARM64 computer", cores=os.cpu_count(), rows=rows, rest_ms=float(np.median(rest)),
-                                                    same_as_pc=f"{same}, and by at most {max(kinds)} in the kinds.")))
+                                                    same_as_pc=f"{same} and at most {max(kinds)} fish got another name.")))
 
 
 if __name__ == "__main__":

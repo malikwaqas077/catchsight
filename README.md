@@ -28,6 +28,7 @@ A self-initiated demo by Waqas Ahmad for the Newcastle University and Succorfish
 - **Whole hauls:** 5,625 counted of 5,639 fish on 60 simulated belts. The worst haul was 3.2% out. About 16% of fish are left for a person to check.
 - **Rough seas:** with simulated drops, salt, shaking or darkness at full strength, 93% of fish are found on average, against 33% for the same network trained on clean photos. On clean pictures the clean one names more fish correctly (96.3% against 93.5%). Neither was trained on glare, and both suffer from it.
 - **Most common mistake:** haddock and cod taken for each other.
+- **Speed:** 24 ms a picture on one core of an ARM64 server (45 ms before shrinking). A camera board will be slower and has not been timed.
 - **Gateway:** 4.7 KB of flash and 6.8 KB of memory.
 
 The sea-trained network saw the same kind of simulated trouble in training, so expect a smaller lead on a real deck.
