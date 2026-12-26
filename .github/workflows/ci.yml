@@ -1,0 +1,71 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --group dev
+      - run: uv run ruff check . ../train ../firmware ../edge
+      - run: uv run pytest --cov=catchsight --cov-report=term-missing
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+  boat:
+    name: Camera program on ARM64, gateway on an emulated STM32
+    runs-on: ubuntu-24.04-arm
+    env: { ORT: 1.32.0 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq qemu-system-arm
+      - run: cd backend && uv python install 3.12 && uv sync --group dev
+      - name: Build the camera program
+        run: |
+          curl -sSfL https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-aarch64-$ORT.tgz | tar xz -C /tmp
+          cmake -S edge -B edge/build -DCMAKE_BUILD_TYPE=Release -DORT=/tmp/onnxruntime-linux-aarch64-$ORT && cmake --build edge/build
+      - name: Same answers as on a PC, and how long each picture takes
+        run: cd backend && uv run python ../edge/bench.py ../edge/build/catchsight ../edge/build/speed.json && cat ../edge/build/speed.json
+      - name: Build the gateway for the board and for QEMU
+        run: |
+          uv venv /tmp/zig && uv pip install -q -p /tmp/zig ziglang==0.17.1
+          export PATH=/tmp/zig/bin:$PATH
+          firmware/build.sh && SECOND=60 firmware/build.sh emulated
+      - name: The haul goes from the camera program through the gateway to one satellite message
+        run: cd backend && WIRE=$PWD/../edge/build/piled.wire FISH=$PWD/../edge/build/piled.fish.json uv run pytest -q -s ../firmware
+      - uses: actions/upload-artifact@v4
+        with: { name: speed, path: edge/build/speed.json }
+  e2e:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: cd backend && uv python install 3.12 && uv sync
+      - run: cd frontend && npm ci && npm run build && npx playwright install --with-deps chromium
+      - run: cd backend && (uv run uvicorn catchsight.api:app --port 8521 &) && sleep 15
+      - run: cd frontend && npx playwright test --trace off
+  docker:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t catchsight .
+      - run: docker run -d --name app -p 8521:8521 catchsight && sleep 12
+      - name: The network and the C core work inside the image
+        run: |
+          curl -sf 'localhost:8521/catchsight/api/frame/piled?travel=2400' -o a.jpg || { docker logs app; exit 1; }
+          curl -sf -F file=@a.jpg localhost:8521/catchsight/api/look | tee out.json | head -c 300 || { docker logs app; exit 1; }
+          python3 -c "import json; assert len(json.load(open('out.json'))['fish']) > 5"

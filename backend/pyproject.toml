@@ -1,0 +1,13 @@
+[project]
+name = "catchsight"
+version = "0.1.0"
+description = "Counts, names and measures fish on a boat, and reports the haul in one satellite message"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.32", "numpy>=1.26", "opencv-python-headless>=4.10", "onnxruntime>=1.20", "python-multipart>=0.0.18"]
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.9", "httpx>=0.28"]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[tool.pytest.ini_options]
+testpaths = ["tests"]

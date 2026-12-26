@@ -1,0 +1,16 @@
+/data/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+.pytest_cache/
+.ruff_cache/
+*.pt
+test-results/
+playwright-report/
+frontend/public/ort/
+*.so
+backend/catchsight/data/*.sea.json
+build/
+*.tsbuildinfo

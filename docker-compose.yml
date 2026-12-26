@@ -1,0 +1,5 @@
+services:
+  catchsight:
+    build: .
+    ports: ["8521:8521"]
+    restart: unless-stopped
